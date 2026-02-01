@@ -51,10 +51,26 @@ export const orderItems = pgTable("order_items", {
   price: numeric("price", { precision: 10, scale: 2 }).notNull(), // Price at time of purchase
 });
 
+// Wishlist Table
+export const wishlistItems = pgTable("wishlist_items", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  productId: integer("product_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const productsRelations = relations(products, ({ many }) => ({
   reviews: many(reviews),
   orderItems: many(orderItems),
+  wishlistItems: many(wishlistItems),
+}));
+
+export const wishlistItemsRelations = relations(wishlistItems, ({ one }) => ({
+  product: one(products, {
+    fields: [wishlistItems.productId],
+    references: [products.id],
+  }),
 }));
 
 export const reviewsRelations = relations(reviews, ({ one }) => ({
@@ -93,3 +109,5 @@ export type InsertReview = z.infer<typeof insertReviewSchema>;
 
 export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
+
+export type WishlistItem = typeof wishlistItems.$inferSelect;

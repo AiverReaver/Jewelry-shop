@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertProductSchema, insertReviewSchema, products, reviews, orders } from './schema';
+import { insertProductSchema, insertReviewSchema, products, reviews, orders, wishlistItems } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -103,6 +103,31 @@ export const api = {
       path: '/api/orders',
       responses: {
         200: z.array(z.custom<typeof orders.$inferSelect>()),
+      },
+    },
+  },
+  wishlist: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/wishlist',
+      responses: {
+        200: z.array(z.custom<typeof wishlistItems.$inferSelect>()),
+      },
+    },
+    add: {
+      method: 'POST' as const,
+      path: '/api/wishlist',
+      input: z.object({ productId: z.number() }),
+      responses: {
+        201: z.custom<typeof wishlistItems.$inferSelect>(),
+        401: errorSchemas.internal,
+      },
+    },
+    remove: {
+      method: 'DELETE' as const,
+      path: '/api/wishlist/:productId',
+      responses: {
+        204: z.void(),
       },
     },
   },
