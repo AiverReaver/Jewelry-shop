@@ -1,0 +1,75 @@
+I need you to generate a complete **jewelry e-commerce web application project** with the following requirements:
+
+1. **Overall Vision**
+- A premium jewelry website inspired by https://www.giva.co/ and https://www.tanishq.co.in/
+- Modern, elegant, mobile-responsive UI
+- Fast loading and SEO optimized
+- Focus on luxury products with high-quality visuals
+
+2. **Frontend (Next.js)**
+- Next.js (latest version, App Router)
+- Tailwind CSS for styling
+- Elegant homepage with:
+  - Hero carousel
+  - Featured collections
+  - Best sellers
+  - Testimonials
+  - Newsletter signup
+- Product catalog with filters (metal type, price, category, gemstone)
+- Product detail page with gallery, zoom on hover, reviews, variants
+- Shopping cart & checkout UI
+- User authentication (email/password + social login)
+
+3. **Backend**
+- Node.js + Next.js API routes
+- Database schema (Prisma ORM or Mongoose)
+  - Users
+  - Products
+  - Categories
+  - Orders
+  - Cart
+  - Reviews
+- Admin dashboard
+  - Add/Edit/Delete products
+  - View orders, users, analytics
+
+4. **Payments**
+- Payment system with Stripe integration
+  - Create checkout sessions
+  - Webhooks for order confirmation
+  - Support for multiple payment methods (cards, wallets if available)
+  - Order success & failure pages
+
+5. **Features**
+- Wishlist
+- Order tracking
+- Push notifications (optionally)
+- SEO meta tags & og:image
+- Server-side rendering (SSR) where needed for SEO
+- Accessibility standards
+
+6. **File Structure**
+- Organize clean folder layout
+- Include types (TypeScript)
+- Include example data and seed scripts
+
+7. **Deployment**
+- Deployment guide for Vercel + Node server
+- Environment variable setup
+- How to deploy database (PlanetScale or MongoDB Atlas)
+
+8. **Deliverables**
+- Full code files and directory structure
+- Comments explaining logic
+- UI assets / placeholder images
+- Instructions to run locally
+- API endpoints documentation
+
+---
+
+✨ **Generate**:
+- Project scaffold (front + backend)
+- UI design in code (no placeholders only)
+- Database migrations/schema
+- Payment routes + Stripe integration
+- Admin panel with secure login
