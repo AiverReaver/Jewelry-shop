@@ -3,18 +3,17 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter } from "@/com
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
-import { useCreateOrder } from "@/hooks/use-orders";
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Link, useLocation } from "wouter";
 
 export function CartDrawer() {
   const { items, isOpen, setOpen, removeItem, updateQuantity, total } = useCart();
-  const createOrder = useCreateOrder();
+  const [, setLocation] = useLocation();
 
   const handleCheckout = () => {
-    createOrder.mutate(
-      items.map(item => ({ productId: item.product.id, quantity: item.quantity }))
-    );
+    setOpen(false);
+    setLocation("/checkout");
   };
 
   return (
@@ -109,9 +108,9 @@ export function CartDrawer() {
               <Button 
                 className="w-full h-12 text-base" 
                 onClick={handleCheckout}
-                disabled={createOrder.isPending}
+                data-testid="button-checkout"
               >
-                {createOrder.isPending ? "Processing..." : "Checkout"}
+                Proceed to Checkout
               </Button>
             </div>
           </>

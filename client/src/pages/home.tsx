@@ -161,9 +161,9 @@ export default function Home() {
       {/* Brand Story Snippet */}
       <section className="py-24 bg-secondary/30">
         <div className="container-luxury max-w-4xl text-center space-y-8">
-          <span className="text-primary font-serif italic text-2xl">The Lumière Promise</span>
+          <span className="text-primary font-serif italic text-2xl">The Radha Swami Promise</span>
           <h2 className="font-serif text-4xl md:text-5xl font-medium leading-tight">
-            "Jewelry that doesn't just accessorize, but illuminates the soul of the wearer."
+            "Jewelry that doesn't just accessorize, but radiates the beauty of the wearer."
           </h2>
           <div className="w-24 h-px bg-primary mx-auto" />
           <p className="text-muted-foreground leading-relaxed">

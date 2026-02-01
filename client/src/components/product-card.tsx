@@ -3,7 +3,11 @@ import { Product } from "@shared/schema";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
-import { ShoppingBag } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { ShoppingBag, Heart } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import type { WishlistItem } from "@shared/schema";
 
 interface ProductCardProps {
   product: Product;
@@ -12,10 +16,60 @@ interface ProductCardProps {
 
 export function ProductCard({ product, className }: ProductCardProps) {
   const { addItem } = useCart();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  const { data: wishlistItems } = useQuery<WishlistItem[]>({
+    queryKey: ["/api/wishlist"],
+    enabled: !!user,
+  });
+
+  const isInWishlist = wishlistItems?.some(item => item.productId === product.id);
+
+  const addToWishlistMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/wishlist", { productId: product.id });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/wishlist"] });
+    },
+  });
+
+  const removeFromWishlistMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("DELETE", `/api/wishlist/${product.id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/wishlist"] });
+    },
+  });
+
+  const handleWishlistClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) {
+      window.location.href = "/api/login";
+      return;
+    }
+    if (isInWishlist) {
+      removeFromWishlistMutation.mutate();
+    } else {
+      addToWishlistMutation.mutate();
+    }
+  };
 
   return (
-    <div className={cn("group flex flex-col", className)}>
+    <div className={cn("group flex flex-col", className)} data-testid={`product-card-${product.id}`}>
       <div className="relative aspect-[4/5] overflow-hidden bg-secondary mb-4">
+        {/* Wishlist Button */}
+        <button
+          onClick={handleWishlistClick}
+          className="absolute top-2 right-2 z-20 h-8 w-8 bg-white/80 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-colors"
+          data-testid={`button-wishlist-${product.id}`}
+        >
+          <Heart className={cn("h-4 w-4", isInWishlist ? "fill-red-500 text-red-500" : "text-gray-600")} />
+        </button>
+
         {/* Badge */}
         {product.isFeatured && (
           <span className="absolute top-2 left-2 z-20 bg-primary text-primary-foreground text-[10px] font-bold px-2 py-1 tracking-widest uppercase">

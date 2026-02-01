@@ -8,6 +8,9 @@ import Home from "@/pages/home";
 import Shop from "@/pages/shop";
 import ProductDetails from "@/pages/product-details";
 import AdminDashboard from "@/pages/admin-dashboard";
+import Wishlist from "@/pages/wishlist";
+import Checkout from "@/pages/checkout";
+import Success from "@/pages/success";
 
 function Router() {
   return (
@@ -16,6 +19,9 @@ function Router() {
       <Route path="/shop" component={Shop} />
       <Route path="/product/:id" component={ProductDetails} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/wishlist" component={Wishlist} />
+      <Route path="/checkout" component={Checkout} />
+      <Route path="/success" component={Success} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
