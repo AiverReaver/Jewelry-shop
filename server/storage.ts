@@ -1,10 +1,11 @@
 import { db } from "./db";
 import { 
-  products, reviews, orders, orderItems, users,
+  products, reviews, orders, orderItems, users, wishlistItems,
   type Product, type InsertProduct,
   type Review, type InsertReview,
   type Order, type OrderItem,
-  type User, type UpsertUser
+  type User, type UpsertUser,
+  type WishlistItem
 } from "@shared/schema";
 import { eq, desc, and, gte, lte, inArray, ilike } from "drizzle-orm";
 import { IAuthStorage } from "./replit_integrations/auth/storage";
@@ -32,6 +33,11 @@ export interface IStorage extends IAuthStorage {
   createOrder(userId: string | null, items: { productId: number, quantity: number }[], total: string): Promise<Order>;
   getOrders(userId: string): Promise<Order[]>;
   getOrder(id: number): Promise<Order | undefined>;
+
+  // Wishlist
+  getWishlist(userId: string): Promise<WishlistItem[]>;
+  addToWishlist(userId: string, productId: number): Promise<WishlistItem>;
+  removeFromWishlist(userId: string, productId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -162,6 +168,28 @@ export class DatabaseStorage implements IStorage {
   async getOrder(id: number): Promise<Order | undefined> {
     const [order] = await db.select().from(orders).where(eq(orders.id, id));
     return order;
+  }
+
+  // Wishlist methods
+  async getWishlist(userId: string): Promise<WishlistItem[]> {
+    return await db.select().from(wishlistItems).where(eq(wishlistItems.userId, userId)).orderBy(desc(wishlistItems.createdAt));
+  }
+
+  async addToWishlist(userId: string, productId: number): Promise<WishlistItem> {
+    const existing = await db.select().from(wishlistItems).where(
+      and(eq(wishlistItems.userId, userId), eq(wishlistItems.productId, productId))
+    );
+    if (existing.length > 0) {
+      return existing[0];
+    }
+    const [item] = await db.insert(wishlistItems).values({ userId, productId }).returning();
+    return item;
+  }
+
+  async removeFromWishlist(userId: string, productId: number): Promise<void> {
+    await db.delete(wishlistItems).where(
+      and(eq(wishlistItems.userId, userId), eq(wishlistItems.productId, productId))
+    );
   }
 }
 

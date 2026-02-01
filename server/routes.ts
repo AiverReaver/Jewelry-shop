@@ -148,6 +148,35 @@ export async function registerRoutes(
     }
   });
 
+  // === Wishlist ===
+  app.get(api.wishlist.list.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).json({ message: "Unauthorized" });
+    const user = req.user as any;
+    const wishlist = await storage.getWishlist(user.claims.sub);
+    res.json(wishlist);
+  });
+
+  app.post(api.wishlist.add.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).json({ message: "Unauthorized" });
+    const user = req.user as any;
+    
+    try {
+      const input = api.wishlist.add.input.parse(req.body);
+      const item = await storage.addToWishlist(user.claims.sub, input.productId);
+      res.status(201).json(item);
+    } catch (e) {
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+  app.delete(api.wishlist.remove.path, async (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).json({ message: "Unauthorized" });
+    const user = req.user as any;
+    
+    await storage.removeFromWishlist(user.claims.sub, Number(req.params.productId));
+    res.status(204).send();
+  });
+
   // Seed the database if empty
   seedDatabase().catch(console.error);
 
